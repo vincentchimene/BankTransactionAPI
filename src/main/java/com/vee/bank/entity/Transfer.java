@@ -19,6 +19,7 @@ public class Transfer {
     @Column(nullable = false)
     private TransactionType transactionType = TransactionType.TRANSFER;
 
+    @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "source_account_id", nullable = false)
     private Account sourceAccount;
@@ -48,7 +49,7 @@ public class Transfer {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal chargedAmount;
 
-    @Column(nullable = false)
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
     protected Transfer() {
