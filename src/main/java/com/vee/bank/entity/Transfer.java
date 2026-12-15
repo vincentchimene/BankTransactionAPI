@@ -3,18 +3,27 @@ package com.vee.bank.entity;
 import com.vee.bank.enums.TransactionType;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@ToString(exclude = "sourceAccount")
 @Entity
 @Table(name = "transfers")
 public class Transfer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Setter(AccessLevel.NONE)
     private Long id;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TransactionType transactionType = TransactionType.TRANSFER;
@@ -37,21 +46,21 @@ public class Transfer {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal originalAmount;
 
+    @Builder.Default
     @NotNull
     @DecimalMin(value = "0.0000")
     @DecimalMax(value = "1.0000")
     @Column(nullable = false, precision = 5, scale = 4)
     private BigDecimal discountPercent = BigDecimal.ZERO;
 
+    @Builder.Default
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal discountAmount = BigDecimal.ZERO;
 
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal chargedAmount;
 
+    @Builder.Default
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
-
-    protected Transfer() {
-    }
 }
