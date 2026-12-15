@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 public class AuditLog {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Setter(AccessLevel.NONE)
     private Long id;
 
     @Column(nullable = false)
@@ -37,7 +38,8 @@ public class AuditLog {
     @Column(nullable = false)
     private AuditStatus status;
 
-    @Column(nullable = false)
+    @Builder.Default
+    @Column(nullable = false, updatable = false)
     private LocalDateTime timestamp = LocalDateTime.now();
 
 
