@@ -13,7 +13,13 @@ import java.util.List;
 @Repository
 public interface TransferRepository extends JpaRepository<Transfer, Long> {
 
-    List<Transfer> findBySourceAccountOrderByCreatedAtDesc(Account account);
+    @Query("""
+            SELECT t
+            FROM Transfer t
+            WHERE t.sourceAccount = :account
+            ORDER BY t.createdAt DESC
+          """)
+    List<Transfer> findBySourceAccount(@Param("account") Account account);
 
     @Query("""
             SELECT COUNT(t)

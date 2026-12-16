@@ -12,7 +12,13 @@ import java.util.List;
 
 @Repository
 public interface AirtimePurchaseRepository extends JpaRepository<AirtimePurchase, Long> {
-    List<AirtimePurchase> findBySourceAccountOrderByCreatedAtDesc(Account account);
+    @Query("""
+            SELECT a
+            FROM AirtimePurchase a
+            WHERE a.sourceAccount = :account
+            ORDER BY a.createdAt DESC
+          """)
+    List<AirtimePurchase> findBySourceAccount(@Param("account") Account account);
 
     @Query("""
             SELECT COUNT(a)
