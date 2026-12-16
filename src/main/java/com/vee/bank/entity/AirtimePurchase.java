@@ -1,5 +1,6 @@
 package com.vee.bank.entity;
 
+import com.vee.bank.enums.AuditStatus;
 import com.vee.bank.enums.NetworkProvider;
 import com.vee.bank.enums.TransactionType;
 import jakarta.persistence.*;
@@ -66,4 +67,8 @@ public class AirtimePurchase {
     @Builder.Default
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private AuditStatus status;
 }
