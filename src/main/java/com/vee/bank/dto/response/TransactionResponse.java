@@ -1,5 +1,6 @@
 package com.vee.bank.dto.response;
 
+import com.vee.bank.enums.NetworkProvider;
 import com.vee.bank.enums.TransactionType;
 
 import java.math.BigDecimal;
@@ -10,6 +11,8 @@ public record TransactionResponse(
         TransactionType transactionType,
         String sourceAccountNumber,
         String destinationAccountNumber,  // transfer-specific
+        NetworkProvider networkProvider,
+        String phoneNumber,
         BigDecimal originalAmount,
         BigDecimal discountPercent,
         BigDecimal discountAmount,
