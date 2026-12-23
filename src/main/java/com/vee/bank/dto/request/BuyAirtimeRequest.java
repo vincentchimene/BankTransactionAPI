@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 public record BuyAirtimeRequest(
 
         @NotBlank(message = "Source account number is required")
-        String sourceAccount,
+        String sourceAccountNumber,
 
         @NotNull(message = "Network provider is required")
         NetworkProvider networkProvider,

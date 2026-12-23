@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@ToString(exclude = "sourceAccount")
+@ToString(exclude = "sourceAccountNumber")
 @Entity
 @Table(name = "airtime_purchases")
 public class AirtimePurchase {
