@@ -9,6 +9,7 @@ import com.vee.bank.dto.response.TransferResponse;
 import com.vee.bank.entity.Account;
 import com.vee.bank.entity.AirtimePurchase;
 import com.vee.bank.entity.Transfer;
+import com.vee.bank.enums.NetworkProvider;
 import com.vee.bank.enums.TransactionType;
 import com.vee.bank.exception.InsufficientFundsException;
 import com.vee.bank.exception.ResourceNotFoundException;
@@ -16,8 +17,8 @@ import com.vee.bank.repository.AccountRepository;
 import com.vee.bank.repository.AirtimePurchaseRepository;
 import com.vee.bank.repository.TransferRepository;
 import com.vee.bank.rule.DiscountEngine;
-import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -123,9 +124,9 @@ public class TransactionServiceImpl implements TransactionService {
         Account account = findAccount(accountNumber);
         List<TransactionResponse> history = new ArrayList<>();
         transferRepository.findBySourceAccount(account)
-                .forEach(transfer -> history.add(toTransferResponse(transfer)));
+                .forEach(transfer -> history.add(toTransactionResponse(transfer)));
         airtimePurchaseRepository.findBySourceAccount(account)
-                .forEach(purchase -> history.add(toAirtimeResponse(purchase)));
+                .forEach(purchase -> history.add(toTransactionResponse(purchase)));
         history.sort(Comparator.comparing(TransactionResponse::createdAt).reversed());
         return history;
 
@@ -145,7 +146,11 @@ public class TransactionServiceImpl implements TransactionService {
         LocalDateTime to = today.plusMonths(1).withDayOfMonth(1).atStartOfDay();
 
         long transfers = transferRepository.countByAccountAndPeriod(account, from, to);
-        long airtimePurchases = airtimePurchaseRepository.countByAccountAndPeriod(account, from, to);
+        long airtimePurchases = airtimePurchaseRepository.findBySourceAccount(account).stream()
+                .filter(purchase -> purchase.getCreatedAt() != null
+                        && !purchase.getCreatedAt().isBefore(from)
+                        && purchase.getCreatedAt().isBefore(to))
+                .count();
         return transfers + airtimePurchases;
     }
 
@@ -178,7 +183,35 @@ public class TransactionServiceImpl implements TransactionService {
         );
     }
 
-    private TransactionResponse toResponse(Transfer transfer) {
-        return new TransactionResponse()
+    private TransactionResponse toTransactionResponse(Transfer transfer) {
+        return new TransactionResponse(
+                transfer.getId(),
+                transfer.getTransactionType(),
+                transfer.getSourceAccount().getAccountNumber(),
+                transfer.getDestinationAccountNumber(),
+                null,
+                null,
+                transfer.getOriginalAmount(),
+                transfer.getDiscountPercent(),
+                transfer.getDiscountAmount(),
+                transfer.getChargedAmount(),
+                transfer.getCreatedAt()
+        );
+    }
+
+    private TransactionResponse toTransactionResponse(AirtimePurchase purchase) {
+        return new TransactionResponse(
+                purchase.getId(),
+                purchase.getTransactionType(),
+                purchase.getSourceAccount().getAccountNumber(),
+                null,
+                purchase.getNetworkProvider(),
+                purchase.getPhoneNumber(),
+                purchase.getOriginalAmount(),
+                purchase.getDiscountPercent(),
+                purchase.getDiscountAmount(),
+                purchase.getChargedAmount(),
+                purchase.getCreatedAt()
+        );
     }
 }
